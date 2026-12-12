@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lesporto</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0f14; --panel:#131a22; --panel2:#1b2531; --line:#2a3746;
+  --txt:#dbe6f0; --dim:#7d8fa3;
+  --acc:#22e07a; --acc2:#0f9d58; --red:#ff4d4d; --amber:#ffb020;
+}
+html,body{height:100%}
+body{
+  background:radial-gradient(circle at 50% -10%,#16202b 0%,#0b0f14 60%);
+  color:var(--txt); font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  display:flex; flex-direction:column; min-height:100dvh;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+}
+
+/* ---------- HEADER ---------- */
+.top{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 14px; border-bottom:1px solid var(--line); background:#0e141a;
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{font-size:24px;filter:drop-shadow(0 0 8px var(--acc))}
+.brand h1{font-size:15px;letter-spacing:3px;font-weight:700}
+.sub{font-size:11px;color:var(--dim);letter-spacing:1px}
+.sub.on{color:var(--acc)}
+.sub.on::before{content:"● ";animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+.topright{display:flex;gap:8px;align-items:center}
+.name{
+  width:120px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  padding:8px 10px;border-radius:8px;font:inherit;font-size:12px;outline:none;
+}
+.name:focus{border-color:var(--acc)}
+.btn{
+  background:var(--acc2);border:none;color:#03150c;font:inherit;font-weight:700;
+  font-size:12px;padding:9px 16px;border-radius:8px;cursor:pointer;letter-spacing:1px;
+  transition:.15s;
+}
+.btn:hover{filter:brightness(1.15)}
+.btn.disconnect{background:var(--red);color:#1a0000}
+
+/* ---------- LAYOUT ---------- */
+main{
+  flex:1; display:grid; gap:12px; padding:12px; width:100%; max-width:1150px; margin:0 auto;
+  grid-template-columns:1fr;
+  grid-template-areas:"channels" "display" "ptt" "log";
+}
+.card{
+  background:linear-gradient(180deg,var(--panel) 0%,#10161d 100%);
+  border:1px solid var(--line); border-radius:14px; padding:14px;
+}
+.card h2{
+  font-size:10px;letter-spacing:2px;color:var(--dim);font-weight:600;margin-bottom:10px;
+}
+.channels{grid-area:channels}
+.display{grid-area:display}
+.pttcard{grid-area:ptt}
+.logcard{grid-area:log}
+
+@media(min-width:860px){
+  main{
+    grid-template-columns:300px 1fr;
+    grid-template-areas:"channels display" "channels ptt" "log log";
+    align-items:start;
+  }
+}
+
+/* ---------- KANALEN ---------- */
+.chgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.ch{
+  position:relative;aspect-ratio:1/1;background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;color:var(--dim);font:inherit;font-size:15px;font-weight:700;
+  cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;
+}
+.ch:hover{border-color:#3d5166;color:var(--txt)}
+.ch.active{
+  background:linear-gradient(160deg,var(--acc2),#0a6b3c);
+  border-color:var(--acc);color:#03150c;
+  box-shadow:0 0 16px rgba(34,224,122,.35);
+}
+.ch .occ{
+  position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;
+  background:var(--amber);opacity:0;transition:.2s;
+}
+.ch .occ.on{opacity:1}
+
+/* ---------- DISPLAY ---------- */
+.chlabel{font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:4px}
+.chbig{
+  font-size:52px;font-weight:700;letter-spacing:6px;line-height:1;
+  color:var(--acc);text-shadow:0 0 22px rgba(34,224,122,.35);
+}
+.chbig.tx{color:var(--red);text-shadow:0 0 22px rgba(255,77,77,.5)}
+.chinfo{font-size:11px;color:var(--dim);margin-top:6px;letter-spacing:1px}
+
+.peers{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:26px}
+.peer{
+  display:flex;align-items:center;gap:6px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:20px;padding:4px 11px;font-size:11px;
+  transition:.15s;
+}
+.peer .dot{width:7px;height:7px;border-radius:50%;background:#3a4a5c;transition:.1s}
+.peer.talking{border-color:var(--acc);box-shadow:0 0 12px rgba(34,224,122,.3)}
+.peer.talking .dot{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.peer.me{border-color:#33506b}
+
+/* ---------- PTT ---------- */
+.pttcard{display:flex;flex-direction:column;gap:12px}
+.ptt{
+  width:100%;min-height:130px;border:none;border-radius:18px;cursor:pointer;
+  background:linear-gradient(180deg,#243244,#16202b);
+  border:2px solid var(--line);color:var(--txt);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  font:inherit;transition:transform .08s,box-shadow .15s,background .15s;
+  touch-action:none; -webkit-user-select:none;
+}
+.ptt .pttIcon{font-size:34px;filter:grayscale(.4);transition:.15s}
+.ptt .pttTxt{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--dim)}
+.ptt:disabled{opacity:.4;cursor:not-allowed}
+.ptt:not(:disabled):hover{border-color:#3d5166}
+.ptt.active{
+  background:linear-gradient(180deg,#ff5c5c,#b91c1c);
+  border-color:#ff8a8a;transform:scale(.98);
+  box-shadow:0 0 34px rgba(255,77,77,.5);
+}
+.ptt.active .pttIcon{filter:none;transform:scale(1.1)}
+.ptt.active .pttTxt{color:#fff;letter-spacing:3px}
+
+.vol{display:flex;align-items:center;gap:10px;font-size:10px;color:var(--dim);letter-spacing:1px}
+.vol input{flex:1;accent-color:var(--acc);height:4px}
+
+/* ---------- LOG ---------- */
+.log{
+  height:130px;overflow-y:auto;font-size:11px;line-height:1.7;color:var(--dim);
+  scrollbar-width:thin;
+}
+.log div{border-bottom:1px solid rgba(42,55,70,.4);padding:2px 0}
+.log .t{color:#4a5f75;margin-right:6px}
+.log .ok{color:var(--acc)}
+.log .err{color:var(--red)}
+.log .info{color:var(--amber)}
+
+/* ---------- HULP ---------- */
+.hint{
+  max-width:1150px;margin:0 auto 16px;padding:0 14px;font-size:10px;
+  color:#4a5f75;line-height:1.6;text-align:center;letter-spacing:.5px;
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo">📻</span>
+    <div>
+      <h1>LESPORTO</h1>
+      <div class="sub" id="connState">niet verbonden</div>
+    </div>
+  </div>
+  <div class="topright">
+    <input id="nameInput" class="name" maxlength="16" placeholder="Jouw naam">
+    <button id="connBtn" class="btn">VERBINDEN</button>
+  </div>
+</header>
+
+<main>
+  <section class="card channels">
+    <h2>KANALEN</h2>
+    <div class="chgrid" id="chgrid"></div>
+  </section>
+
+  <section class="card display">
+    <div class="chlabel">HUIDIG KANAAL</div>
+    <div class="chbig" id="chbig">01</div>
+    <div class="chinfo" id="chinfo">0 deelnemers</div>
+    <div class="peers" id="peers"></div>
+  </section>
+
+  <section class="card pttcard">
+    <button id="ptt" class="ptt" disabled>
+      <span class="pttIcon">🎙</span>
+      <span class="pttTxt">HOUD IN OM TE PRATEN</span>
+    </button>
+    <div class="vol">
+      <label>VOL</label>
+      <input type="range" id="vol" min="0" max="100" value="100">
+    </div>
+  </section>
+
+  <section class="card logcard">
+    <h2>LOGBOEK</h2>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+
+<div class="hint">
+  Tip: houd <b>Spatie</b> ingedrukt om te zenden · gebruik koptelefoon tegen echo · test met 2 tabbladen
+</div>
+
+<script>
+/* =========================================================
+   SIGNALERING
+   'local' = BroadcastChannel (zelfde browser, meerdere tabs)
+   'ws'    = WebSocket-server (echt online, zie Node-server onderaan)
+   ========================================================= */
+const SIGNAL = {
+  mode: 'local',                        // 'local' of 'ws'
+  url : 'wss://jouw-server.nl/porto'    // alleen nodig bij 'ws'
+};
+
+const $ = s => document.querySelector(s);
+const CHANNELS = 10;
+
+const state = {
+  myId   : Math.random().toString(36).slice(2, 9),
+  name   : localStorage.getItem('porto-name') || ('Eenheid-' + Math.floor(Math.random()*90+10)),
+  channel: 1,
+  connected: false,
+  localStream: null,
+  audioCtx: null,
+  transport: null,
+  peers: new Map(),      // id -> {pc, audioEl, analyser, buf, name, el}
+  presence: new Map(),   // id -> {channel, ts}
+  talking: false,
+  volume: 1
+};
+
+/* ---------------- TRANSPORT ---------------- */
+function makeLocalTransport(){
+  const bc = new BroadcastChannel('lesporto-signaling');
+  bc.onmessage = e => onSignal(e.data);
+  return { send: o => bc.postMessage(o), close: () => bc.close() };
+}
+
+function makeWsTransport(url){
+  const ws = new WebSocket(url);
+  ws.onmessage = e => { try { onSignal(JSON.parse(e.data)); } catch(_){} };
+  ws.onopen    = () => { log('Signaleringsserver verbonden', 'ok'); if (state.connected) announce(); };
+  ws.onclose   = () => log('Signaleringsserver losgekoppeld', 'err');
+  return {
+    send: o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); },
+    close: () => ws.close()
+  };
+}
+
+function send(obj){
+  if (!state.transport) return;
+  obj.from    = state.myId;
+  obj.name    = state.name;
+  obj.channel = state.channel;
+  state.transport.send(obj);
+}
+
+/* ---------------- LOG ---------------- */
+function log(msg, cls = ''){
+  const el = $('#log');
+  const d  = document.createElement('div');
+  const t  = new Date().toLocaleTimeString('nl-NL', {hour12:false});
+  d.innerHTML = `<span class="t">${t}</span><span class="${cls}">${msg}</span>`;
+  el.appendChild(d);
+  while (el.children.length > 60) el.removeChild(el.firstChild);
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ---------------- BEEP ---------------- */
+function beep(freq = 1100, dur = .07, vol = .05){
+  if (!state.audioCtx) return;
+  const t = state.audioCtx.currentTime;
+  const o = state.audioCtx.createOscillator();
+  const g = state.audioCtx.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + .012);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(state.audioCtx.destination);
+  o.start(t); o.stop(t + dur + .03);
+}
+
+/* ---------------- KANALEN UI ---------------- */
+function renderChannels(){
+  const g = $('#chgrid');
+  g.innerHTML = '';
+  for (let i = 1; i <= CHANNELS; i++){
+    const b = document.createElement('button');
+    b.className = 'ch' + (i === state.channel ? ' active' : '');
+    b.dataset.ch = i;
+    b.innerHTML = String(i).padStart(2,'0') + '<span class="occ"></span>';
+    b.onclick = () => switchChannel(i);
+    g.appendChild(b);
+  }
+}
+
+function renderOccupancy(){
+  const now = Date.now();
+  const counts = {};
+  state.presence.forEach(p => {
+    if (now - p.ts < 15000) counts[p.channel] = (counts[p.channel] || 0) + 1;
+  });
+  document.querySelectorAll('.ch').forEach(b => {
+    const ch = +b.dataset.ch;
+    b.querySelector('.occ').classList.toggle('on', !!counts[ch] && ch !== state.channel);
+    b.classList.toggle('active', ch === state.channel);
+  });
+}
+
+/* ---------------- UI UPDATE ---------------- */
+function updateUI(){
+  $('#chbig').textContent  = String(state.channel).padStart(2,'0');
+  $('#chbig').classList.toggle('tx', state.talking);
+  $('#chinfo').textContent = (state.peers.size + (state.connected ? 1 : 0)) + ' deelnemer(s) op kanaal ' + state.channel;
+
+  const cs = $('#connState');
+  cs.textContent = state.connected ? `verbonden · ${state.name}` : 'niet verbonden';
+  cs.classList.toggle('on', state.connected);
+
+  const btn = $('#connBtn');
+  btn.textContent = state.connected ? 'VERBREKEN' : 'VERBINDEN';
+  btn.classList.toggle('disconnect', state.connected);
+
+  $('#ptt').disabled = !state.connected;
+  renderOccupancy();
+}
+
+function renderPeers(){
+  const box = $('#peers');
+  box.innerHTML = '';
+  if (state.connected){
+    const me = document.createElement('div');
+    me.className = 'peer me';
+    me.dataset.id = state.myId;
+    me.innerHTML = `<span class="dot"></span><span>${state.name} (jij)</span>`;
+    box.appendChild(me);
+  }
+  state.peers.forEach((p, id) => {
+    const el = document.createElement('div');
+    el.className = 'peer';
+    el.dataset.id = id;
+    el.innerHTML = `<span class="dot"></span><span>${p.name || 'Eenheid'}</span>`;
+    p.el = el;
+    box.appendChild(el);
+  });
+  updateUI();
+}
+
+/* ---------------- VERBINDEN ---------------- */
+async function connect(){
+  if (state.connected) return;
+
+  try {
+    state.localStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true }
+    });
+  } catch(e){
+    log('Geen microfoon: ' + e.message, 'err');
+    alert('Microfoon niet beschikbaar. Geef toestemming en probeer opnieuw.');
+    return;
+  }
+
+  // standaard dicht (PTT)
+  state.localStream.getAudioTracks().forEach(t => t.enabled = false);
+
+  state.audioCtx = state.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (state.audioCtx.state === 'suspended') await state.audioCtx.resume();
+
+  state.transport = (SIGNAL.mode === 'ws')
+    ? makeWsTransport(SIGNAL.url)
+    : makeLocalTransport();
+
+  state.connected = true;
+  log('Verbinding gemaakt — kanaal ' + state.channel, 'ok');
+
+  announce();
+  updateUI();
+  renderPeers();
+}
+
+function announce(){
+  send({ type:'join' });
+  send({ type:'presence' });
+}
+
+async function disconnect(){
+  if (!state.connected) return;
+  send({ type:'leave' });
+  state.peers.forEach(p => { try { p.pc.close(); } catch(_){} });
+  state.peers.clear();
+  if (state.transport) state.transport.close();
+  state.transport = null;
+  if (state.localStream) state.localStream.getTracks().forEach(t => t.stop());
+  state.localStream = null;
+  state.connected = false;
+  state.talking = false;
+  document.body.classList.remove('tx');
+  log('Verbinding verbroken', 'info');
+  renderPeers();
+  updateUI();
+}
+
+function switchChannel(ch){
+  if (ch === state.channel) return;
+  if (state.connected){
+    send({ type:'leave' });
+    state.peers.forEach(p => { try { p.pc.close(); } catch(_){} });
+    state.peers.clear();
+    state.channel = ch;
+    announce();
+  } else {
+    state.channel = ch;
+  }
+  log('Kanaal → ' + String(ch).padStart(2,'0'), 'info');
+  renderPeers();
+  updateUI();
+}
+
+/* ---------------- SIGNALERING AFHANDELEN ---------------- */
+function onSignal(msg){
+  if (!msg || !msg.from || msg.from === state.myId) return;
+
+  // presence over alle kanalen
+  if (msg.type === 'presence' || msg.type === 'join'){
+    state.presence.set(msg.from, { channel: msg.channel, ts: Date.now() });
+    renderOccupancy();
+  }
+
+  if (msg.channel !== state.channel) return;
+
+  switch (msg.type){
+    case 'join':
+      log(`${msg.name} sluit aan`, 'ok');
+      if (!state.peers.has(msg.from)) makeOffer(msg.from, msg.name);
+      break;
+
+    case 'offer':   handleOffer(msg);   break;
+    case 'answer':  handleAnswer(msg);  break;
+    case 'ice':     handleIce(msg);     break;
+
+    case 'leave':
+      log(`${msg.name} verlaat het kanaal`, 'info');
+      removePeer(msg.from);
+      state.presence.delete(msg.from);
+      renderOccupancy();
+      break;
+  }
+}
+
+/* ---------------- WEBRTC ---------------- */
+function createPeer(peerId, peerName){
+  removePeer(peerId, true);
+
+  const pc = new RTCPeerConnection({
+    iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }]
+  });
+
+  const audioEl = new Audio();
+  audioEl.autoplay = true;
+  audioEl.setAttribute('playsinline', '');
+  audioEl.volume = state.volume;
+
+  const peer = { pc, audioEl, name: peerName, analyser: null, buf: null, pending: [], el: null };
+
+  pc.onicecandidate = e => {
+    if (e.candidate) send({ type:'ice', to: peerId, candidate: e.candidate.toJSON() });
+  };
+
+  pc.ontrack = e => {
+    audioEl.srcObject = e.streams[0];
+    audioEl.play().catch(()=>{});
+    try {
+      const src = state.audioCtx.createMediaStreamSource(e.streams[0]);
+      const an  = state.audioCtx.createAnalyser();
+      an.fftSize = 512;
+      src.connect(an);                       // NIET naar destination → geen dubbele audio
+      peer.analyser = an;
+      peer.buf = new Uint8Array(an.fftSize);
+    } catch(_){}
+  };
+
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'failed' || pc.connectionState === 'closed'){
+      removePeer(peerId);
+    }
+  };
+
+  state.localStream.getTracks().forEach(t => pc.addTrack(t, state.localStream));
+  state.peers.set(peerId, peer);
+  renderPeers();
+  return peer;
+}
+
+async function setRemote(p, sdp){
+  await p.pc.setRemoteDescription(sdp);
+  for (const c of p.pending) { try { await p.pc.addIceCandidate(c); } catch(_){} }
+  p.pending = [];
+}
+
+async function makeOffer(peerId, peerName){
+  const p = createPeer(peerId, peerName);
+  const offer = await p.pc.createOffer();
+  await p.pc.setLocalDescription(offer);
+  send({ type:'offer', to: peerId, sdp: p.pc.localDescription });
+}
+
+async function handleOffer(msg){
+  // 'glare': beide partijen stuurden tegelijk een offer → kleinste ID wint
+  if (state.peers.has(msg.from)){
+    if (state.myId < msg.from) return;
+    removePeer(msg.from, true);
+  }
+  const p = createPeer(msg.from, msg.name);
+  await setRemote(p, msg.sdp);
+  const answer = await p.pc.createAnswer();
+  await p.pc.setLocalDescription(answer);
+  send({ type:'answer', to: msg.from, sdp: p.pc.localDescription });
+}
+
+async function handleAnswer(msg){
+  const p = state.peers.get(msg.from);
+  if (!p || p.pc.signalingState !== 'have-local-offer') return;
+  await setRemote(p, msg.sdp);
+}
+
+async function handleIce(msg){
+  const p = state.peers.get(msg.from);
+  if (!p) return;
+  const cand = new RTCIceCandidate(msg.candidate);
+  if (!p.pc.remoteDescription) { p.pending.push(cand); return; }
+  try { await p.pc.addIceCandidate(cand); } catch(_){}
+}
+
+function removePeer(id, silent){
+  const p = state.peers.get(id);
+  if (!p) return;
+  state.peers.delete(id);
+  try { p.pc.close(); } catch(_){}
+  try { p.audioEl.srcObject = null; } catch(_){}
+  if (!silent){ renderPeers(); }
+}
+
+/* ---------------- PTT ---------------- */
+function startTalk(){
+  if (!state.connected || state.talking) return;
+  state.talking = true;
+  state.localStream.getAudioTracks().forEach(t => t.enabled = true);
+  document.body.classList.add('tx');
+  $('#ptt').classList.add('active');
+  beep(1250, .06);
+  updateUI();
+}
+
+function stopTalk(){
+  if (!state.talking) return;
+  state.talking = false;
+  state.localStream.getAudioTracks().forEach(t => t.enabled = false);
+  document.body.classList.remove('tx');
+  $('#ptt').classList.remove('active');
+  beep(720, .08);
+  updateUI();
+}
+
+/* ---------------- ACTIVITEIT DETECTIE ---------------- */
+setInterval(() => {
+  state.peers.forEach(p => {
+    if (!p.analyser || !p.el) return;
+    p.analyser.getByteTimeDomainData(p.buf);
+    let sum = 0;
+    for (let i = 0; i < p.buf.length; i++){
+      const v = (p.buf[i] - 128) / 128;
+      sum += v * v;
+    }
+    const rms = Math.sqrt(sum / p.buf.length);
+    p.el.classList.toggle('talking', rms > 0.02);
+  });
+
+  // opruimen oude presence
+  const now = Date.now();
+  let dirty = false;
+  state.presence.forEach((v, k) => {
+    if (now - v.ts > 20000){ state.presence.delete(k); dirty = true; }
+  });
+  if (dirty) renderOccupancy();
+}, 100);
+
+/* ---------------- HEARTBEAT ---------------- */
+setInterval(() => {
+  if (state.connected) send({ type:'presence' });
+}, 5000);
+
+/* ---------------- EVENTS ---------------- */
+$('#connBtn').onclick = () => state.connected ? disconnect() : connect();
+
+$('#nameInput').value = state.name;
+$('#nameInput').oninput = e => {
+  state.name = e.target.value.trim() || 'Eenheid';
+  localStorage.setItem('porto-name', state.name);
+  updateUI(); renderPeers();
+};
+
+const ptt = $('#ptt');
+ptt.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  ptt.setPointerCapture(e.pointerId);
+  startTalk();
+});
+ptt.addEventListener('pointerup',     e => { e.preventDefault(); stopTalk(); });
+ptt.addEventListener('pointercancel', () => stopTalk());
+ptt.addEventListener('lostpointercapture', () => stopTalk());
+ptt.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !e.repeat && document.activeElement !== $('#nameInput')){
+    e.preventDefault();
+    startTalk();
+  }
+});
+document.addEventListener('keyup', e => {
+  if (e.code === 'Space' && document.activeElement !== $('#nameInput')){
+    e.preventDefault();
+    stopTalk();
+  }
+});
+
+$('#vol').oninput = e => {
+  state.volume = e.target.value / 100;
+  state.peers.forEach(p => p.audioEl.volume = state.volume);
+};
+
+window.addEventListener('beforeunload', () => { if (state.connected) send({ type:'leave' }); });
+
+/* ---------------- START ---------------- */
+renderChannels();
+renderPeers();
+updateUI();
+log('Systeem gereed — kies een kanaal en druk op VERBINDEN', 'info');
+</script>
+</body>
+</html>
