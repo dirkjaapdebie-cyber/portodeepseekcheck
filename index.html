@@ -116,7 +116,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 .mic{flex:1;height:30px;max-width:160px;border-radius:15px;
   background:radial-gradient(circle at 2px 2px,#000 1px,transparent 1.5px);
   background-size:5px 5px;background-color:#141414;border:1px solid #0a0a0a;
-  box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.8);transition:box-shadow .1s}
+.mic.live{background-color:#0a1a10;
+  background-image:radial-gradient(circle at 2px 2px,#6f9 1px,transparent 1.5px);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 8px rgba(102,255,153,.6)}
 .panel{display:flex;flex-direction:column;gap:12px}
 .card{background:linear-gradient(180deg,rgba(30,30,30,.8),rgba(15,15,15,.9));
   border:1px solid #2a2a2a;border-radius:14px;padding:16px;backdrop-filter:blur(10px)}
@@ -195,7 +198,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
         </button>
         <div class="footer-row">
           <div class="knob"><span>VOL</span></div>
-          <div class="mic"></div>
+          <div class="mic" id="micEl"></div>
           <div class="knob"><span>SQL</span></div>
         </div>
       </div>
@@ -227,9 +230,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
       <h2>Logboek</h2>
       <div class="log" id="log"></div>
       <div class="help-note">
-        <strong>Delen met studenten:</strong> geef de URL met <code>#ch=3</code> erachter
-        en ze zitten direct op kanaal 3.<br>
-        <strong>PTT:</strong> houd de oranje knop (of <strong>spatiebalk</strong>) ingedrukt.
+        <strong>Delen met studenten:</strong> geef de URL met <code>#ch=3</code> erachter.<br>
+        <strong>PTT:</strong> houd de oranje knop (of <strong>spatiebalk</strong>) ingedrukt.<br>
+        <strong>Mic-check:</strong> het microfoongaatje licht groen op als je praat.
       </div>
     </div>
   </div>
@@ -239,11 +242,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 /* ══════════════════════════════════════════════════════════════
    CONFIG
    ══════════════════════════════════════════════════════════════ */
-const APP_ID = 'lesporto-v3';           // verander dit voor een privé-lesruimte
+const APP_ID = 'lesporto-v3';
 const ROOM_PREFIX = 'lesporto-ch-';
 const CHANNELS = 10;
 
-// Meerdere CDNs — eerste die werkt wordt gebruikt
 const TRYSTERO_SOURCES = [
   'https://cdn.jsdelivr.net/npm/trystero@0.21.6/mqtt/+esm',
   'https://esm.sh/trystero@0.21.6/mqtt',
@@ -260,16 +262,21 @@ const state = {
   myId: Math.random().toString(36).slice(2, 9),
   name: localStorage.getItem('porto-name') || ('Unit-' + Math.floor(Math.random() * 90 + 10)),
   channel: readChannelFromHash() || 1,
-  phase: 'idle',        // idle | busy | search | online | tx | error
+  phase: 'idle',
   connected: false,
   connecting: false,
   localStream: null,
   audioCtx: null,
   masterGain: null,
+  micSource: null,
+  micAnalyser: null,
+  micBuf: null,
+  pttGain: null,
+  outStream: null,
   room: null,
   sendName: null,
   sendPTT: null,
-  peers: new Map(),     // peerId -> {name, talking, gainNode, analyser, buf, el}
+  peers: new Map(),
   talking: false,
   volume: 1
 };
@@ -420,7 +427,7 @@ async function loadTrystero() {
   for (const url of TRYSTERO_SOURCES) {
     let host;
     try { host = new URL(url).host; } catch { host = url; }
-    log('Signalerings­module proberen via ' + host + '…', 'info');
+    log('Signaleringsmodule proberen via ' + host + '…', 'info');
     try {
       const mod = await Promise.race([
         import(/* @vite-ignore */ url),
@@ -452,7 +459,6 @@ async function initAudio() {
   if (state.audioCtx.state === 'suspended') {
     await state.audioCtx.resume();
   }
-  // Silent buffer om te unlocken
   try {
     const buf = state.audioCtx.createBuffer(1, 1, 22050);
     const src = state.audioCtx.createBufferSource();
@@ -462,8 +468,42 @@ async function initAudio() {
   } catch (_) {}
 }
 
+// Bouwt de zend-keten: mic → analyser (voor niveau) + PTT-gain → destination stream
+function buildOutgoingChain() {
+  const ctx = state.audioCtx;
+
+  // Mic als bron
+  state.micSource = ctx.createMediaStreamSource(state.localStream);
+
+  // Analyser voor de mic-niveau-indicator
+  state.micAnalyser = ctx.createAnalyser();
+  state.micAnalyser.fftSize = 512;
+  state.micSource.connect(state.micAnalyser);
+  state.micBuf = new Uint8Array(state.micAnalyser.fftSize);
+
+  // PTT-gain: 0 = stil, 1 = praten. Track blijft ALTIJD actief.
+  state.pttGain = ctx.createGain();
+  state.pttGain.gain.value = 0;
+
+  // Destination = stream die we naar peers sturen
+  const dest = ctx.createMediaStreamDestination();
+  state.micSource.connect(state.pttGain);
+  state.pttGain.connect(dest);
+  state.outStream = dest.stream;
+
+  const n = state.outStream.getAudioTracks().length;
+  log(`Zend-keten opgebouwd (${n} audio track${n === 1 ? '' : 's'})`, 'ok');
+}
+
 function attachPeerAudio(stream, peerId) {
   try {
+    const audioTracks = stream.getAudioTracks();
+    if (audioTracks.length === 0) {
+      log(`Stream van ${peerId.slice(0,6)} heeft GEEN audio tracks`, 'err');
+      return;
+    }
+    log(`Ontvangen van ${peerId.slice(0,6)}: ${audioTracks.length} track(s), enabled=${audioTracks[0].enabled}, muted=${audioTracks[0].muted}`, 'info');
+
     const src = state.audioCtx.createMediaStreamSource(stream);
     const gain = state.audioCtx.createGain();
     gain.gain.value = state.volume;
@@ -476,8 +516,9 @@ function attachPeerAudio(stream, peerId) {
     p.gainNode = gain;
     p.analyser = analyser;
     p.buf = new Uint8Array(analyser.fftSize);
+    p.srcNode = src;
     state.peers.set(peerId, p);
-    log('Audio verbonden met ' + peerId.slice(0, 6), 'ok');
+    log(`Audio-pijp verbonden met ${peerId.slice(0,6)}`, 'ok');
   } catch (e) {
     log('Audio-fout: ' + e.message, 'err');
   }
@@ -492,7 +533,7 @@ async function connect() {
   showWarning(null);
   setPhase('busy', 'Microfoon aanvragen…');
 
-  // ── 1. Microfoon ──
+  // 1. Microfoon
   if (!navigator.mediaDevices?.getUserMedia) {
     state.connecting = false;
     setPhase('error', 'Browser ondersteunt geen microfoon');
@@ -504,8 +545,9 @@ async function connect() {
     state.localStream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
     });
-    state.localStream.getAudioTracks().forEach(t => t.enabled = false);
-    log('Microfoon OK', 'ok');
+    // BELANGRIJK: track blijft enabled — PTT regelt volume via gain
+    const tracks = state.localStream.getAudioTracks();
+    log(`Microfoon OK (${tracks.length} track, enabled=${tracks[0].enabled})`, 'ok');
   } catch (e) {
     state.connecting = false;
     setPhase('error', 'Microfoon geweigerd');
@@ -515,7 +557,7 @@ async function connect() {
     return;
   }
 
-  // ── 2. Audio unlock ──
+  // 2. Audio unlock
   setPhase('busy', 'Audio activeren…');
   try {
     await initAudio();
@@ -524,7 +566,19 @@ async function connect() {
     log('Audio-init fout: ' + e.message, 'err');
   }
 
-  // ── 3. Trystero laden ──
+  // 3. Zend-keten bouwen (mic → gain → outStream)
+  setPhase('busy', 'Zend-keten opbouwen…');
+  try {
+    buildOutgoingChain();
+  } catch (e) {
+    state.connecting = false;
+    setPhase('error', 'Audio-keten mislukt');
+    log('Zend-keten fout: ' + e.message, 'err');
+    showWarning('Kon de microfoon niet koppelen: ' + esc(e.message));
+    return;
+  }
+
+  // 4. Trystero laden
   setPhase('busy', 'Signaleringsmodule laden…');
   let trystero;
   try {
@@ -534,15 +588,12 @@ async function connect() {
     setPhase('error', 'Signaleringsmodule niet bereikbaar');
     log(e.message, 'err');
     showWarning('Kon de verbindings-bibliotheek niet laden.<br><br>' +
-      'Mogelijk blokkeert het schoolnetwerk alle CDN\'s. Probeer:<br>' +
-      '• Ander netwerk (4G/5G hotspot)<br>' +
-      '• VPN aan<br>' +
-      '• Andere browser<br><br>' +
-      '<em>Technische fout:</em> <code>' + esc(e.message) + '</code>');
+      'Probeer:<br>• Ander netwerk (4G/5G hotspot)<br>• VPN aan<br>• Andere browser<br><br>' +
+      '<em>Fout:</em> <code>' + esc(e.message) + '</code>');
     return;
   }
 
-  // ── 4. Room joinen ──
+  // 5. Room joinen
   setPhase('busy', 'Kanaal ' + state.channel + ' openen…');
   try {
     const roomId = ROOM_PREFIX + String(state.channel).padStart(2, '0');
@@ -556,15 +607,15 @@ async function connect() {
     return;
   }
 
-  // ── 5. Mic delen ──
+  // 6. outStream delen (NIET localStream — die heeft een gain die op 0 staat)
   try {
-    state.room.addStream(state.localStream);
-    log('Microfoon gedeeld', 'ok');
+    state.room.addStream(state.outStream);
+    log('Zend-stream gedeeld met peers', 'ok');
   } catch (e) {
     log('AddStream fout: ' + e.message, 'err');
   }
 
-  // ── 6. Acties ──
+  // 7. Acties
   const [sendName, onName] = state.room.makeAction('name');
   state.sendName = sendName;
   onName((name, peerId) => {
@@ -579,13 +630,12 @@ async function connect() {
     if (p) { p.talking = !!isTalking; renderPeers(); }
   });
 
-  // ── 7. Peer-events ──
+  // 8. Peer-events
   state.room.onPeerJoin(peerId => {
     log('✓ Deelnemer verbonden: ' + peerId.slice(0, 6), 'ok');
     if (!state.peers.has(peerId)) {
       state.peers.set(peerId, { name: 'Eenheid', talking: false });
     }
-    // Stuur onze naam
     try { state.sendName(state.name, peerId); } catch (_) {}
     renderPeers();
     beep(880, 0.08, 0.05);
@@ -598,7 +648,7 @@ async function connect() {
   });
 
   state.room.onPeerStream((stream, peerId) => {
-    log('Audio-ontvangst van ' + peerId.slice(0, 6), 'ok');
+    log('Stream-ontvangst van ' + peerId.slice(0, 6), 'ok');
     if (!state.peers.has(peerId)) {
       state.peers.set(peerId, { name: 'Eenheid', talking: false });
     }
@@ -607,7 +657,7 @@ async function connect() {
     setPhase('online');
   });
 
-  // ── 8. Klaar ──
+  // 9. Klaar
   state.connected = true;
   state.connecting = false;
   renderChannels();
@@ -631,6 +681,13 @@ async function disconnect() {
   state.peers.forEach((_, id) => removePeer(id));
   state.peers.clear();
 
+  try { state.micSource?.disconnect(); } catch (_) {}
+  try { state.pttGain?.disconnect(); } catch (_) {}
+  state.micSource = null;
+  state.pttGain = null;
+  state.outStream = null;
+  state.micAnalyser = null;
+
   if (state.localStream) {
     state.localStream.getTracks().forEach(t => t.stop());
     state.localStream = null;
@@ -638,6 +695,7 @@ async function disconnect() {
   state.connected = false;
   state.talking = false;
   $('#ptt').classList.remove('active');
+  $('#micEl').classList.remove('live');
   renderPeers();
   setPhase('idle');
   log('Verbinding verbroken', 'info');
@@ -648,6 +706,7 @@ async function disconnect() {
 function removePeer(peerId) {
   const p = state.peers.get(peerId);
   if (p) {
+    try { p.srcNode?.disconnect(); } catch (_) {}
     try { p.gainNode?.disconnect(); } catch (_) {}
   }
   state.peers.delete(peerId);
@@ -673,12 +732,12 @@ async function switchChannel(ch) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   PTT
+   PTT — via GainNode (betrouwbaar op alle browsers)
    ══════════════════════════════════════════════════════════════ */
 function startTalk() {
-  if (!state.connected || state.talking || !state.localStream) return;
+  if (!state.connected || state.talking || !state.pttGain) return;
   state.talking = true;
-  state.localStream.getAudioTracks().forEach(t => t.enabled = true);
+  state.pttGain.gain.setTargetAtTime(1, state.audioCtx.currentTime, 0.01);
   try { state.sendPTT?.(true); } catch (_) {}
   $('#ptt').classList.add('active');
   setPhase('tx');
@@ -688,7 +747,9 @@ function startTalk() {
 function stopTalk() {
   if (!state.talking) return;
   state.talking = false;
-  if (state.localStream) state.localStream.getAudioTracks().forEach(t => t.enabled = false);
+  if (state.pttGain) {
+    state.pttGain.gain.setTargetAtTime(0, state.audioCtx.currentTime, 0.01);
+  }
   try { state.sendPTT?.(false); } catch (_) {}
   $('#ptt').classList.remove('active');
   setPhase(state.peers.size > 0 ? 'online' : 'search');
@@ -696,9 +757,22 @@ function stopTalk() {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   ACTIVITEITSDETECTIE
+   ACTIVITEITSDETECTIE + MIC-NIVEAU
    ══════════════════════════════════════════════════════════════ */
 setInterval(() => {
+  // Mic-niveau indicator
+  if (state.micAnalyser && state.micBuf) {
+    state.micAnalyser.getByteTimeDomainData(state.micBuf);
+    let sum = 0;
+    for (let i = 0; i < state.micBuf.length; i++) {
+      const v = (state.micBuf[i] - 128) / 128;
+      sum += v * v;
+    }
+    const rms = Math.sqrt(sum / state.micBuf.length);
+    $('#micEl').classList.toggle('live', rms > 0.03);
+  }
+
+  // Peer-niveau indicator
   state.peers.forEach(p => {
     if (!p.analyser || !p.el || !p.buf) return;
     p.analyser.getByteTimeDomainData(p.buf);
@@ -760,7 +834,6 @@ document.addEventListener('keyup', e => {
   }
 });
 
-// Hash-wissel (bijv. door link van docent)
 window.addEventListener('hashchange', () => {
   const ch = readChannelFromHash();
   if (ch && ch !== state.channel) switchChannel(ch);
@@ -778,10 +851,9 @@ renderPeers();
 setPhase('idle');
 log('Systeem gereed — kanaal ' + String(state.channel).padStart(2, '0'), 'info');
 
-// Omgevingschecks
 if (location.protocol === 'file:') {
   showWarning('⚠ Je opent via <strong>file://</strong> — microfoon werkt niet.<br>' +
-    'Zet de pagina op een <strong>HTTPS-server</strong> (GitHub Pages, Netlify) of start lokaal:<br>' +
+    'Zet de pagina op een <strong>HTTPS-server</strong> of start lokaal:<br>' +
     '<code>python3 -m http.server 8000</code> → open <code>http://localhost:8000</code>.');
 } else if (location.protocol !== 'https:' &&
            !['localhost', '127.0.0.1'].includes(location.hostname)) {
