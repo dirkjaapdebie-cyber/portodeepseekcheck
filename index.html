@@ -2,8 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Lesporto · Walkie-Talkie</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -11,119 +10,73 @@ html,body{height:100%}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   background:#070707;
-  background-image:
-    radial-gradient(circle at 20% 10%,rgba(60,60,60,.15),transparent 40%),
+  background-image:radial-gradient(circle at 20% 10%,rgba(60,60,60,.15),transparent 40%),
     radial-gradient(circle at 80% 90%,rgba(40,40,40,.2),transparent 40%),
     linear-gradient(180deg,#0a0a0a 0%,#050505 100%);
   color:#d0d0d0;min-height:100dvh;display:flex;flex-direction:column;
   user-select:none;overflow-x:hidden;
 }
-.app{
-  display:grid;grid-template-columns:1fr;gap:20px;padding:16px;
-  max-width:1200px;margin:0 auto;width:100%;flex:1;
-}
+.app{display:grid;grid-template-columns:1fr;gap:20px;padding:16px;max-width:1200px;
+  margin:0 auto;width:100%;flex:1}
 @media(min-width:900px){
-  .app{grid-template-columns:minmax(340px,420px) 1fr;grid-template-areas:"stage panel";
-       align-items:start;padding:32px;gap:32px}
+  .app{grid-template-columns:minmax(340px,420px) 1fr;
+       grid-template-areas:"stage panel";align-items:start;padding:32px;gap:32px}
   .stage{grid-area:stage}.panel{grid-area:panel}
 }
+.stage{display:flex;flex-direction:column;align-items:center;padding-top:80px}
+.stage-header{text-align:center;color:#555;font-size:10px;letter-spacing:5px;
+  text-transform:uppercase;margin-bottom:20px;font-weight:600}
 
-/* ============ STAGE ============ */
-.stage{display:flex;flex-direction:column;align-items:center;padding-top:90px}
-.stage-header{
-  text-align:center;color:#555;font-size:10px;letter-spacing:5px;
-  text-transform:uppercase;margin-bottom:20px;font-weight:600;
-}
-
-/* ============ PORTO ============ */
 .radio{position:relative;width:100%;max-width:320px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.8))}
-
-/* Antenna */
-.antenna{
-  position:absolute;top:-70px;left:32px;width:22px;height:85px;z-index:2;
-  background:repeating-linear-gradient(0deg,
-    #0a0a0a 0px,#0a0a0a 1px,#2a2a2a 1px,#2a2a2a 3px,#0a0a0a 3px,#0a0a0a 4px);
+.antenna{position:absolute;top:-70px;left:32px;width:22px;height:85px;z-index:2;
+  background:repeating-linear-gradient(0deg,#0a0a0a 0px,#0a0a0a 1px,#2a2a2a 1px,#2a2a2a 3px,#0a0a0a 3px,#0a0a0a 4px);
   border-radius:11px 11px 3px 3px;
-  box-shadow:inset -3px 0 8px rgba(0,0,0,.8),inset 3px 0 8px rgba(255,255,255,.08),0 4px 8px rgba(0,0,0,.6);
-}
-.antenna::before{
-  content:'';position:absolute;bottom:-8px;left:-5px;right:-5px;height:16px;
-  background:linear-gradient(90deg,#333 0%,#666 15%,#aaa 40%,#ccc 50%,#aaa 60%,#666 85%,#333 100%);
-  border-radius:3px;border:1px solid #111;box-shadow:inset 0 2px 3px rgba(255,255,255,.3);
-}
-.antenna::after{
-  content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  box-shadow:inset -3px 0 8px rgba(0,0,0,.8),inset 3px 0 8px rgba(255,255,255,.08),0 4px 8px rgba(0,0,0,.6)}
+.antenna::before{content:'';position:absolute;bottom:-8px;left:-5px;right:-5px;height:16px;
+  background:linear-gradient(90deg,#333,#666 15%,#aaa 40%,#ccc 50%,#aaa 60%,#666 85%,#333);
+  border-radius:3px;border:1px solid #111;box-shadow:inset 0 2px 3px rgba(255,255,255,.3)}
+.antenna::after{content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
   width:16px;height:12px;background:linear-gradient(180deg,#444,#111);
-  border-radius:8px 8px 2px 2px;border:1px solid #000;
-}
+  border-radius:8px 8px 2px 2px;border:1px solid #000}
 
-/* Body */
-.radio-body{
-  position:relative;border-radius:18px 18px 24px 24px;padding:16px 14px;
+.radio-body{position:relative;border-radius:18px 18px 24px 24px;padding:16px 14px;
   background:linear-gradient(180deg,#2c2c2c 0%,#1f1f1f 20%,#1a1a1a 50%,#0f0f0f 100%);
   border:1px solid #2a2a2a;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.12),
-    inset 0 -2px 6px rgba(0,0,0,.8),
-    inset 2px 0 4px rgba(255,255,255,.04),
-    inset -2px 0 4px rgba(0,0,0,.4);
-}
-.radio-body::before{
-  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 6px rgba(0,0,0,.8),
+    inset 2px 0 4px rgba(255,255,255,.04),inset -2px 0 4px rgba(0,0,0,.4)}
+.radio-body::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.015) 1px,transparent 0);
-  background-size:4px 4px;
-}
-
-/* Screws */
-.screw{
-  position:absolute;width:10px;height:10px;border-radius:50%;z-index:3;
+  background-size:4px 4px}
+.screw{position:absolute;width:10px;height:10px;border-radius:50%;z-index:3;
   background:radial-gradient(circle at 30% 30%,#555,#222 60%,#0a0a0a);
-  box-shadow:inset 0 0 2px rgba(0,0,0,.8),0 1px 1px rgba(255,255,255,.05);
-}
-.screw::after{
-  content:'';position:absolute;inset:3px;border-radius:50%;
-  border-top:1px solid #333;transform:rotate(45deg);
-}
+  box-shadow:inset 0 0 2px rgba(0,0,0,.8),0 1px 1px rgba(255,255,255,.05)}
+.screw::after{content:'';position:absolute;inset:3px;border-radius:50%;
+  border-top:1px solid #333;transform:rotate(45deg)}
 .screw.tl{top:8px;left:8px}.screw.tr{top:8px;right:8px}
 .screw.bl{bottom:8px;left:8px}.screw.br{bottom:8px;right:8px}
 
-/* Brand + LED */
-.brand-row{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:0 8px 10px;font-size:10px;letter-spacing:3px;color:#666;
-  font-weight:700;border-bottom:1px solid #222;margin-bottom:12px;
-}
-.led{
-  width:8px;height:8px;border-radius:50%;background:#333;
-  box-shadow:inset 0 0 2px rgba(0,0,0,.8);transition:.3s;
-}
-.led.on{background:#6f6;box-shadow:0 0 8px #6f6,0 0 16px rgba(102,255,102,.5),inset 0 0 3px #fff}
-.led.tx{background:#f66;box-shadow:0 0 8px #f66,0 0 16px rgba(255,102,102,.5),inset 0 0 3px #fff;animation:pulse .5s infinite alternate}
+.brand-row{display:flex;justify-content:space-between;align-items:center;
+  padding:0 8px 10px;font-size:10px;letter-spacing:3px;color:#666;font-weight:700;
+  border-bottom:1px solid #222;margin-bottom:12px}
+.led{width:8px;height:8px;border-radius:50%;background:#333;
+  box-shadow:inset 0 0 2px rgba(0,0,0,.8);transition:.3s}
+.led.on{background:#6f6;box-shadow:0 0 8px #6f6,0 0 16px rgba(102,255,102,.5)}
+.led.tx{background:#f66;box-shadow:0 0 8px #f66,0 0 16px rgba(255,102,102,.5);animation:pulse .5s infinite alternate}
 @keyframes pulse{to{opacity:.55}}
 
-/* Speaker */
-.speaker{
-  height:62px;margin:0 4px 12px;position:relative;
-  background:repeating-linear-gradient(0deg,
-    #060606 0px,#060606 2px,#1f1f1f 2px,#1f1f1f 7px);
+.speaker{height:62px;margin:0 4px 12px;
+  background:repeating-linear-gradient(0deg,#060606 0px,#060606 2px,#1f1f1f 2px,#1f1f1f 7px);
   border-radius:8px;border:1px solid #0a0a0a;
-  box-shadow:inset 0 0 20px rgba(0,0,0,.9),inset 0 2px 0 rgba(255,255,255,.03);
-}
+  box-shadow:inset 0 0 20px rgba(0,0,0,.9),inset 0 2px 0 rgba(255,255,255,.03)}
 
-/* LCD */
-.lcd{
-  background:radial-gradient(ellipse at 50% 30%,#0f2a15 0%,#061008 80%,#020402 100%);
+.lcd{background:radial-gradient(ellipse at 50% 30%,#0f2a15 0%,#061008 80%,#020402 100%);
   border:3px solid #0a0a0a;border-radius:5px;padding:10px 12px;margin:0 4px 12px;
-  font-family:"Courier New","Consolas",monospace;color:#6f9;
+  font-family:"Courier New",monospace;color:#6f9;
   text-shadow:0 0 4px rgba(102,255,153,.8),0 0 8px rgba(102,255,153,.3);
-  box-shadow:inset 0 0 20px rgba(0,0,0,.95),inset 0 0 12px rgba(102,255,153,.05),0 2px 4px rgba(0,0,0,.6);
-  position:relative;overflow:hidden;min-height:78px;
-}
-.lcd::before{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(0deg,
-    transparent 0px,transparent 2px,rgba(0,0,0,.15) 2px,rgba(0,0,0,.15) 3px);
-}
+  box-shadow:inset 0 0 20px rgba(0,0,0,.95),0 2px 4px rgba(0,0,0,.6);
+  position:relative;overflow:hidden;min-height:78px}
+.lcd::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0px,transparent 2px,rgba(0,0,0,.15) 2px,rgba(0,0,0,.15) 3px)}
 .lcd-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lcd-main{display:flex;align-items:baseline;gap:6px}
 .lcd-label{font-size:11px;letter-spacing:1px;opacity:.7}
@@ -131,144 +84,99 @@ body{
 .lcd-status{font-size:11px;letter-spacing:2px;font-weight:700;opacity:.9}
 .lcd-status.offline{color:#a33;text-shadow:0 0 4px rgba(200,50,50,.6)}
 .lcd-status.online{color:#6f9}
+.lcd-status.search{color:#fa0;animation:pulse 1.2s infinite alternate}
 .lcd-status.tx{color:#f66;text-shadow:0 0 6px rgba(255,102,102,.8);animation:pulse .6s infinite alternate}
 .lcd-peers{font-size:10px;letter-spacing:1px;opacity:.65;margin-top:4px}
 
-/* Channel buttons */
 .channels{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 4px 14px}
-.ch{
-  aspect-ratio:1;border:1px solid #000;border-radius:6px;
+.ch{aspect-ratio:1;border:1px solid #000;border-radius:6px;
   background:linear-gradient(180deg,#2a2a2a 0%,#141414 50%,#0a0a0a 100%);
   color:#777;font-family:"Courier New",monospace;font-size:13px;font-weight:700;
   cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -2px 3px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.5);
-  transition:.12s;
-}
-.ch:hover{color:#aaa}
-.ch:active{transform:translateY(1px)}
-.ch.active{
-  background:linear-gradient(180deg,#3a8f4a 0%,#1a4a22 50%,#0a2410 100%);
-  color:#cff;text-shadow:0 0 4px #6f9,0 0 8px rgba(102,255,153,.4);
-  border-color:#2a5a2a;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -2px 3px rgba(0,0,0,.6),0 0 12px rgba(102,255,153,.4);
-}
-.ch.occupied::after{
-  content:'';position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;
-  background:#fa0;box-shadow:0 0 4px #fa0;
-}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -2px 3px rgba(0,0,0,.6);
+  transition:.12s}
+.ch:hover{color:#aaa}.ch:active{transform:translateY(1px)}
+.ch.active{background:linear-gradient(180deg,#3a8f4a,#1a4a22 50%,#0a2410);
+  color:#cff;text-shadow:0 0 4px #6f9;border-color:#2a5a2a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 12px rgba(102,255,153,.4)}
 
-/* PTT */
-.ptt{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+.ptt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   width:calc(100% - 8px);margin:0 4px 12px;height:82px;overflow:hidden;
   background:linear-gradient(180deg,#e6641a 0%,#b8431a 40%,#8a2a0a 70%,#5a1a00 100%);
-  border:2px solid #3a0f00;border-radius:10px;color:#fff;
-  font-family:inherit;font-weight:900;cursor:pointer;position:relative;
-  text-shadow:0 2px 3px rgba(0,0,0,.7);touch-action:none;transition:transform .08s,box-shadow .1s;
-  box-shadow:
-    inset 0 2px 0 rgba(255,255,255,.35),
-    inset 0 -4px 8px rgba(0,0,0,.5),
-    0 3px 0 #2a0800,
-    0 4px 6px rgba(0,0,0,.6);
-}
-.ptt::before{
-  content:'';position:absolute;inset:4px;border-radius:6px;pointer-events:none;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0px,rgba(255,255,255,.05) 1px,transparent 1px,transparent 4px);
-}
+  border:2px solid #3a0f00;border-radius:10px;color:#fff;font-family:inherit;font-weight:900;
+  cursor:pointer;position:relative;text-shadow:0 2px 3px rgba(0,0,0,.7);
+  touch-action:none;transition:transform .08s,box-shadow .1s;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.5),
+    0 3px 0 #2a0800,0 4px 6px rgba(0,0,0,.6)}
+.ptt::before{content:'';position:absolute;inset:4px;border-radius:6px;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0px,rgba(255,255,255,.05) 1px,transparent 1px,transparent 4px)}
 .ptt-label{font-size:18px;letter-spacing:4px;position:relative}
 .ptt-sub{font-size:8px;letter-spacing:2px;opacity:.85;font-weight:600;position:relative}
 .ptt:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}
-.ptt:not(:disabled):hover{filter:brightness(1.05)}
-.ptt.active{
-  transform:translateY(3px);
+.ptt.active{transform:translateY(3px);
   background:linear-gradient(180deg,#ff2200 0%,#cc0000 40%,#990000 70%,#660000 100%);
-  box-shadow:
-    inset 0 2px 8px rgba(0,0,0,.5),inset 0 -2px 4px rgba(0,0,0,.4),
-    0 1px 0 #2a0800,
-    0 0 40px rgba(255,50,0,.7),
-    0 0 80px rgba(255,50,0,.3);
-}
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.5),0 1px 0 #2a0800,
+    0 0 40px rgba(255,50,0,.7),0 0 80px rgba(255,50,0,.3)}
 
-/* Footer */
 .footer-row{display:flex;justify-content:space-between;align-items:center;padding:0 8px;gap:10px}
-.knob{
-  width:44px;height:44px;border-radius:50%;flex-shrink:0;position:relative;
-  background:radial-gradient(circle at 30% 25%,#555 0%,#222 40%,#0a0a0a 100%);
-  border:2px solid #000;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -2px 4px rgba(0,0,0,.8),0 2px 4px rgba(0,0,0,.6);
-  display:flex;align-items:center;justify-content:center;
-}
-.knob::before{
-  content:'';position:absolute;top:3px;left:50%;transform:translateX(-50%);
-  width:2px;height:8px;background:#666;border-radius:1px;
-}
+.knob{width:44px;height:44px;border-radius:50%;flex-shrink:0;position:relative;
+  background:radial-gradient(circle at 30% 25%,#555,#222 40%,#0a0a0a);
+  border:2px solid #000;display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 4px rgba(0,0,0,.6)}
+.knob::before{content:'';position:absolute;top:3px;left:50%;transform:translateX(-50%);
+  width:2px;height:8px;background:#666;border-radius:1px}
 .knob span{font-size:7px;letter-spacing:1px;color:#555;font-weight:700;margin-top:14px}
-.mic{
-  flex:1;height:30px;max-width:160px;border-radius:15px;
+.mic{flex:1;height:30px;max-width:160px;border-radius:15px;
   background:radial-gradient(circle at 2px 2px,#000 1px,transparent 1.5px);
-  background-size:5px 5px;background-color:#141414;
-  border:1px solid #0a0a0a;box-shadow:inset 0 2px 4px rgba(0,0,0,.8);
-}
+  background-size:5px 5px;background-color:#141414;border:1px solid #0a0a0a;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
 
-/* ============ PANEL ============ */
 .panel{display:flex;flex-direction:column;gap:12px}
-.card{
-  background:linear-gradient(180deg,rgba(30,30,30,.8) 0%,rgba(15,15,15,.9) 100%);
-  border:1px solid #2a2a2a;border-radius:14px;padding:16px;backdrop-filter:blur(10px);
-}
-.card h2{font-size:10px;letter-spacing:3px;color:#666;font-weight:700;margin-bottom:12px;text-transform:uppercase}
+.card{background:linear-gradient(180deg,rgba(30,30,30,.8),rgba(15,15,15,.9));
+  border:1px solid #2a2a2a;border-radius:14px;padding:16px;backdrop-filter:blur(10px)}
+.card h2{font-size:10px;letter-spacing:3px;color:#666;font-weight:700;
+  margin-bottom:12px;text-transform:uppercase}
 .form-row{display:flex;gap:8px;margin-bottom:10px}
-.name-input{
-  flex:1;min-width:0;background:#0a0a0a;border:1px solid #2a2a2a;color:#e0e0e0;
-  padding:10px 12px;border-radius:8px;font:inherit;font-size:13px;outline:none;transition:.15s;
-}
+.name-input{flex:1;min-width:0;background:#0a0a0a;border:1px solid #2a2a2a;color:#e0e0e0;
+  padding:10px 12px;border-radius:8px;font:inherit;font-size:13px;outline:none}
 .name-input:focus{border-color:#4a8a5a;box-shadow:0 0 0 3px rgba(102,255,153,.1)}
-.btn{
-  background:linear-gradient(180deg,#2a7a3a 0%,#1a4a22 100%);
-  border:1px solid #2a5a2a;color:#cff;font:inherit;font-weight:700;font-size:12px;
-  letter-spacing:2px;padding:10px 18px;border-radius:8px;cursor:pointer;
-  transition:.15s;text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap;
-}
+.btn{background:linear-gradient(180deg,#2a7a3a,#1a4a22);border:1px solid #2a5a2a;
+  color:#cff;font:inherit;font-weight:700;font-size:12px;letter-spacing:2px;
+  padding:10px 18px;border-radius:8px;cursor:pointer;white-space:nowrap;
+  text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .btn:hover{filter:brightness(1.15)}
-.btn.disconnect{background:linear-gradient(180deg,#7a2a2a 0%,#4a0a0a 100%);border-color:#5a2a2a;color:#fcc}
-.status-line{
-  display:flex;align-items:center;gap:8px;font-size:11px;color:#888;
-  letter-spacing:.5px;padding:8px 0;border-top:1px solid #222;margin-top:8px;
-}
+.btn.disconnect{background:linear-gradient(180deg,#7a2a2a,#4a0a0a);border-color:#5a2a2a;color:#fcc}
+.status-line{display:flex;align-items:center;gap:8px;font-size:11px;color:#888;
+  letter-spacing:.5px;padding:8px 0;border-top:1px solid #222;margin-top:8px}
 .status-dot{width:8px;height:8px;border-radius:50%;background:#444;flex-shrink:0}
 .status-dot.online{background:#6f9;box-shadow:0 0 8px #6f9}
+.status-dot.search{background:#fa0;box-shadow:0 0 8px #fa0;animation:pulse 1.2s infinite alternate}
 .vol-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:10px;color:#777;letter-spacing:1px}
 .vol-row input{flex:1;accent-color:#6f9;height:3px}
 
 .peers-list{display:flex;flex-wrap:wrap;gap:6px;min-height:24px}
-.peer{
-  display:inline-flex;align-items:center;gap:6px;background:#1a1a1a;border:1px solid #2a2a2a;
-  border-radius:20px;padding:4px 10px;font-size:11px;color:#aaa;transition:.15s;
-}
+.peer{display:inline-flex;align-items:center;gap:6px;background:#1a1a1a;
+  border:1px solid #2a2a2a;border-radius:20px;padding:4px 10px;font-size:11px;
+  color:#aaa;transition:.15s}
 .peer.me{border-color:#2a5a3a;color:#9fd}
 .peer .pdot{width:6px;height:6px;border-radius:50%;background:#444}
 .peer.talking{border-color:#4a8a5a;box-shadow:0 0 10px rgba(102,255,153,.3)}
 .peer.talking .pdot{background:#6f9;box-shadow:0 0 6px #6f9}
 
-.log{
-  height:140px;overflow-y:auto;font-family:"Courier New",monospace;font-size:10px;
-  line-height:1.7;color:#777;scrollbar-width:thin;scrollbar-color:#333 transparent;
-}
+.log{height:160px;overflow-y:auto;font-family:"Courier New",monospace;font-size:10px;
+  line-height:1.7;color:#777;scrollbar-width:thin;scrollbar-color:#333 transparent}
 .log::-webkit-scrollbar{width:4px}
 .log::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
 .log div{padding:2px 0;border-bottom:1px solid rgba(42,42,42,.5)}
 .log .t{color:#444;margin-right:6px}
-.log .ok{color:#6f9}
-.log .err{color:#f66}
-.log .info{color:#fa0}
+.log .ok{color:#6f9}.log .err{color:#f66}.log .info{color:#fa0}
 
-.warning{
-  background:rgba(255,100,0,.1);border:1px solid rgba(255,100,0,.4);border-radius:8px;
-  padding:10px 12px;font-size:11px;color:#fb6;line-height:1.55;margin-bottom:10px;display:none;
-}
+.warning{background:rgba(255,100,0,.1);border:1px solid rgba(255,100,0,.4);border-radius:8px;
+  padding:10px 12px;font-size:11px;color:#fb6;line-height:1.55;margin-bottom:10px;display:none}
 .warning.show{display:block}
 .warning strong{color:#fc8}
-.warning code{background:rgba(0,0,0,.5);padding:1px 5px;border-radius:3px;font-family:monospace;color:#fc8}
+.warning code{background:rgba(0,0,0,.5);padding:1px 5px;border-radius:3px;
+  font-family:monospace;color:#fc8}
 
 .help-note{font-size:11px;color:#666;line-height:1.6;margin-top:10px}
 .help-note strong{color:#888}
@@ -277,42 +185,27 @@ body{
 <body>
 
 <div class="app">
-
   <div class="stage">
     <div class="stage-header">◈ Lesporto Field Unit ◈</div>
-
     <div class="radio">
       <div class="antenna"></div>
-
       <div class="radio-body">
         <div class="screw tl"></div><div class="screw tr"></div>
         <div class="screw bl"></div><div class="screw br"></div>
-
-        <div class="brand-row">
-          <span>LESPORTO</span>
-          <div class="led" id="led"></div>
-        </div>
-
+        <div class="brand-row"><span>LESPORTO</span><div class="led" id="led"></div></div>
         <div class="speaker"></div>
-
         <div class="lcd">
           <div class="lcd-row">
-            <div class="lcd-main">
-              <span class="lcd-label">CH</span>
-              <span class="lcd-num" id="chNum">01</span>
-            </div>
+            <div class="lcd-main"><span class="lcd-label">CH</span><span class="lcd-num" id="chNum">01</span></div>
             <div class="lcd-status offline" id="lcdStatus">OFFLINE</div>
           </div>
           <div class="lcd-peers" id="lcdPeers">● GEEN EENHEDEN</div>
         </div>
-
         <div class="channels" id="channels"></div>
-
         <button class="ptt" id="ptt" disabled>
           <span class="ptt-label">PTT</span>
           <span class="ptt-sub">HOLD TO TALK</span>
         </button>
-
         <div class="footer-row">
           <div class="knob"><span>VOL</span></div>
           <div class="mic"></div>
@@ -324,7 +217,6 @@ body{
 
   <div class="panel">
     <div class="warning" id="warning"></div>
-
     <div class="card">
       <h2>Verbinding</h2>
       <div class="form-row">
@@ -340,40 +232,28 @@ body{
         <input type="range" id="volSlider" min="0" max="100" value="100">
       </div>
     </div>
-
     <div class="card">
       <h2>Deelnemers · Kanaal <span id="panelCh">01</span></h2>
       <div class="peers-list" id="peersList"></div>
     </div>
-
     <div class="card">
       <h2>Logboek</h2>
       <div class="log" id="log"></div>
       <div class="help-note">
-        <strong>Testen:</strong> open in twee tabbladen op <code>http://localhost</code>.<br>
-        <strong>Live:</strong> zet op een HTTPS-server met de WebSocket-signalering.
+        <strong>Testen:</strong> open 2 tabbladen op <code>http://localhost</code>.<br>
+        <strong>Live:</strong> iedereen op een HTTPS-server met internet.
       </div>
     </div>
   </div>
 </div>
 
-<script>
-/* ============ CONFIG ============ */
-const SIGNAL = {
-  mode: 'auto',   // 'auto' | 'local' (localStorage) | 'ws'
-  url: 'wss://your-server.nl/porto'
-};
+<script type="module">
+/* ══════════════════════════════════════════════════════════════
+   SIGNALERING VIA TRYSTERO — werkt over het internet, geen server
+   ══════════════════════════════════════════════════════════════ */
+const APP_ID = 'lesporto-2024-v1';
+const ROOM_PREFIX = 'lesporto-ch-';
 
-const ICE = {
-  iceServers: [
-    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
-    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
-    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
-  ]
-};
-
-/* ============ STATE ============ */
 const $ = s => document.querySelector(s);
 const CHANNELS = 10;
 
@@ -382,27 +262,36 @@ const state = {
   name: localStorage.getItem('porto-name') || ('Unit-' + Math.floor(Math.random() * 90 + 10)),
   channel: 1,
   connected: false,
+  connecting: false,
   localStream: null,
   audioCtx: null,
-  transport: null,
+  room: null,
+  sendPTT: null,
+  sendName: null,
   peers: new Map(),
-  presence: new Map(),
   talking: false,
   volume: 1
 };
 
-/* ============ LOG ============ */
+/* ── Log ── */
 function log(msg, cls = '') {
   const el = $('#log');
   const d = document.createElement('div');
   const t = new Date().toLocaleTimeString('nl-NL', { hour12: false });
   d.innerHTML = `<span class="t">${t}</span><span class="${cls}">${msg}</span>`;
   el.appendChild(d);
-  while (el.children.length > 80) el.removeChild(el.firstChild);
+  while (el.children.length > 100) el.removeChild(el.firstChild);
   el.scrollTop = el.scrollHeight;
 }
 
-/* ============ BEEP ============ */
+/* ── Warning ── */
+function showWarning(html) {
+  const w = $('#warning');
+  w.innerHTML = html;
+  w.classList.add('show');
+}
+
+/* ── Beep ── */
 function beep(freq = 1100, dur = 0.07, vol = 0.05) {
   if (!state.audioCtx) return;
   try {
@@ -418,48 +307,7 @@ function beep(freq = 1100, dur = 0.07, vol = 0.05) {
   } catch (_) {}
 }
 
-/* ============ TRANSPORT ============ */
-function makeStorageTransport() {
-  const KEY = 'lesporto-signal-v1';
-  const handler = e => {
-    if (e.key !== KEY || !e.newValue) return;
-    try {
-      const msg = JSON.parse(e.newValue);
-      if (msg.from !== state.myId) onSignal(msg);
-    } catch (_) {}
-  };
-  window.addEventListener('storage', handler);
-  let counter = 0;
-  return {
-    send: o => {
-      o.from = state.myId; o._c = ++counter; o._t = Date.now();
-      try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) {}
-    },
-    close: () => window.removeEventListener('storage', handler)
-  };
-}
-
-function makeWsTransport(url) {
-  const ws = new WebSocket(url);
-  ws.onmessage = e => { try { onSignal(JSON.parse(e.data)); } catch (_) {} };
-  ws.onopen = () => { log('Signaleringsserver verbonden', 'ok'); if (state.connected) announce(); };
-  ws.onclose = () => log('Signaleringsserver losgekoppeld', 'err');
-  ws.onerror = () => log('Signaleringsfout', 'err');
-  return {
-    send: o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); },
-    close: () => ws.close()
-  };
-}
-
-function send(obj) {
-  if (!state.transport) return;
-  obj.from = state.myId;
-  obj.name = state.name;
-  obj.channel = state.channel;
-  state.transport.send(obj);
-}
-
-/* ============ UI ============ */
+/* ══════════════════════ UI ══════════════════════ */
 function renderChannels() {
   const g = $('#channels');
   g.innerHTML = '';
@@ -473,19 +321,6 @@ function renderChannels() {
   }
 }
 
-function renderOccupancy() {
-  const now = Date.now();
-  const counts = {};
-  state.presence.forEach(p => {
-    if (now - p.ts < 15000) counts[p.channel] = (counts[p.channel] || 0) + 1;
-  });
-  document.querySelectorAll('.ch').forEach(b => {
-    const ch = +b.dataset.ch;
-    b.classList.toggle('active', ch === state.channel);
-    b.classList.toggle('occupied', !!counts[ch] && ch !== state.channel);
-  });
-}
-
 function updateUI() {
   $('#chNum').textContent = String(state.channel).padStart(2, '0');
   $('#panelCh').textContent = String(state.channel).padStart(2, '0');
@@ -494,17 +329,20 @@ function updateUI() {
   if (state.talking) {
     statusEl.textContent = 'SENDING';
     statusEl.className = 'lcd-status tx';
-  } else if (state.connected) {
-    statusEl.textContent = 'ONLINE';
-    statusEl.className = 'lcd-status online';
-  } else {
+  } else if (!state.connected) {
     statusEl.textContent = 'OFFLINE';
     statusEl.className = 'lcd-status offline';
+  } else if (state.peers.size === 0) {
+    statusEl.textContent = 'SEARCHING';
+    statusEl.className = 'lcd-status search';
+  } else {
+    statusEl.textContent = 'ONLINE';
+    statusEl.className = 'lcd-status online';
   }
 
-  const peers = state.peers.size;
+  const n = state.peers.size;
   $('#lcdPeers').textContent = state.connected
-    ? `● ${peers + 1} EENHE${peers === 0 ? 'D' : 'DEN'}`
+    ? `● ${n + 1} EENHE${n === 0 ? 'D' : 'DEN'}`
     : '● GEEN EENHEDEN';
 
   const led = $('#led');
@@ -512,20 +350,25 @@ function updateUI() {
   led.classList.toggle('tx', state.talking);
 
   const btn = $('#connBtn');
-  btn.textContent = state.connected ? 'VERBREKEN' : 'VERBINDEN';
+  btn.textContent = state.connected ? 'VERBREKEN' : (state.connecting ? '...' : 'VERBINDEN');
+  btn.disabled = state.connecting;
   btn.classList.toggle('disconnect', state.connected);
 
   const dot = $('#statusDot'), txt = $('#statusText');
   if (state.connected) {
-    dot.className = 'status-dot online';
-    txt.textContent = `Verbonden als ${state.name}`;
+    if (state.peers.size === 0) {
+      dot.className = 'status-dot search';
+      txt.textContent = 'Zoeken naar deelnemers op kanaal ' + state.channel + '…';
+    } else {
+      dot.className = 'status-dot online';
+      txt.textContent = `Verbonden · ${state.peers.size + 1} eenheden · kanaal ${state.channel}`;
+    }
   } else {
     dot.className = 'status-dot';
     txt.textContent = 'Niet verbonden';
   }
 
   $('#ptt').disabled = !state.connected;
-  renderOccupancy();
 }
 
 function renderPeers() {
@@ -534,30 +377,48 @@ function renderPeers() {
   if (state.connected) {
     const me = document.createElement('div');
     me.className = 'peer me';
-    me.dataset.id = state.myId;
     me.innerHTML = `<span class="pdot"></span>${state.name} (jij)`;
     box.appendChild(me);
   }
   state.peers.forEach((p, id) => {
     const el = document.createElement('div');
-    el.className = 'peer';
-    el.dataset.id = id;
-    el.innerHTML = `<span class="pdot"></span>${p.name || 'Unit'}`;
+    el.className = 'peer' + (p.talking ? ' talking' : '');
+    el.innerHTML = `<span class="pdot"></span>${p.name || 'Eenheid'}`;
     p.el = el;
     box.appendChild(el);
   });
   updateUI();
 }
 
-/* ============ CONNECT ============ */
-async function connect() {
-  if (state.connected) return;
+/* ══════════════════════ AUDIO UNLOCK ══════════════════════ */
+async function unlockAudio() {
+  try {
+    state.audioCtx = state.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (state.audioCtx.state === 'suspended') await state.audioCtx.resume();
+    // Silent buffer om audio te "unlocken"
+    const buf = state.audioCtx.createBuffer(1, 1, 22050);
+    const src = state.audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(state.audioCtx.destination);
+    src.start(0);
+    log('Audio geactiveerd', 'ok');
+  } catch (e) {
+    log('Audio-unlock fout: ' + e.message, 'err');
+  }
+}
 
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showWarning('Deze browser ondersteunt geen microfoon-toegang. Gebruik <strong>Chrome, Edge of Firefox</strong>.');
+/* ══════════════════════ CONNECT ══════════════════════ */
+async function connect() {
+  if (state.connected || state.connecting) return;
+  state.connecting = true;
+  updateUI();
+
+  // 1. Microfoon
+  if (!navigator.mediaDevices?.getUserMedia) {
+    showWarning('Je browser ondersteunt geen microfoon-toegang. Gebruik <strong>Chrome, Edge of Firefox</strong>.');
+    state.connecting = false; updateUI();
     return;
   }
-
   try {
     log('Microfoon aanvragen…', 'info');
     state.localStream = await navigator.mediaDevices.getUserMedia({
@@ -566,217 +427,179 @@ async function connect() {
     log('Microfoon OK', 'ok');
   } catch (e) {
     log('Microfoon fout: ' + e.message, 'err');
-    showWarning('Microfoon niet beschikbaar: <strong>' + e.message + '</strong><br>Geef toestemming en herlaad de pagina.');
+    showWarning('Microfoon niet beschikbaar: <strong>' + e.message + '</strong><br>Geef toestemming en herlaad.');
+    state.connecting = false; updateUI();
     return;
   }
-
   state.localStream.getAudioTracks().forEach(t => t.enabled = false);
 
-  try {
-    state.audioCtx = state.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (state.audioCtx.state === 'suspended') await state.audioCtx.resume();
-  } catch (e) {
-    log('AudioContext fout: ' + e.message, 'err');
-  }
+  // 2. Audio unlock (belangrijk voor autoplay)
+  await unlockAudio();
 
-  const mode = SIGNAL.mode === 'auto'
-    ? (SIGNAL.url && SIGNAL.url.includes('your-server') ? 'local' : 'ws')
-    : SIGNAL.mode;
-
+  // 3. Trystero laden
+  let joinRoom;
   try {
-    state.transport = mode === 'ws' ? makeWsTransport(SIGNAL.url) : makeStorageTransport();
+    log('Signaleringsmodule laden…', 'info');
+    ({ joinRoom } = await import('https://esm.sh/trystero/mqtt'));
+    log('Trystero geladen', 'ok');
   } catch (e) {
-    log('Transport fout: ' + e.message, 'err');
+    log('Trystero import fout: ' + e.message, 'err');
+    showWarning('Kon de signalerings-bibliotheek niet laden van <code>esm.sh</code>.<br><br>' +
+      'Mogelijk blokkeert je netwerk dit. Probeer:<br>' +
+      '• Een ander Wi-Fi-netwerk of VPN<br>' +
+      '• Een andere browser<br>' +
+      '• Cache wissen en herladen (Ctrl+Shift+R)');
+    state.connecting = false; updateUI();
     return;
   }
 
+  // 4. Room joinen
+  try {
+    const roomId = ROOM_PREFIX + String(state.channel).padStart(2, '0');
+    log('Deelnemen aan ' + roomId + '…', 'info');
+    state.room = joinRoom({ appId: APP_ID }, roomId);
+    log('Room joined, wacht op peers', 'ok');
+  } catch (e) {
+    log('Room join fout: ' + e.message, 'err');
+    showWarning('Kon niet deelnemen aan kanaal: ' + e.message);
+    state.connecting = false; updateUI();
+    return;
+  }
+
+  // 5. Onze mic delen
+  try {
+    state.room.addStream(state.localStream);
+    log('Microfoonstream gedeeld', 'ok');
+  } catch (e) {
+    log('AddStream fout: ' + e.message, 'err');
+  }
+
+  // 6. Acties (naam + PTT-status)
+  const [sendName, onName] = state.room.makeAction('name');
+  state.sendName = sendName;
+  onName((name, peerId) => {
+    const p = state.peers.get(peerId);
+    if (p) { p.name = name; renderPeers(); }
+  });
+
+  const [sendPTT, onPTT] = state.room.makeAction('ptt');
+  state.sendPTT = sendPTT;
+  onPTT((isTalking, peerId) => {
+    const p = state.peers.get(peerId);
+    if (p) { p.talking = isTalking; renderPeers(); }
+  });
+
+  // 7. Peers ontvangen
+  state.room.onPeerJoin(peerId => {
+    log('✓ Deelnemer verbonden: ' + peerId.slice(0, 6), 'ok');
+    if (!state.peers.has(peerId)) {
+      state.peers.set(peerId, { name: 'Eenheid', talking: false });
+    }
+    // Stuur onze naam
+    if (state.sendName) state.sendName(state.name, peerId);
+    renderPeers();
+    beep(880, 0.08, 0.05);
+  });
+
+  state.room.onPeerLeave(peerId => {
+    log('Deelnemer vertrok: ' + peerId.slice(0, 6), 'info');
+    removePeer(peerId);
+  });
+
+  // 8. Audio ontvangen
+  state.room.onPeerStream((stream, peerId) => {
+    log('Audio van ' + peerId.slice(0, 6), 'ok');
+    playStream(stream, peerId);
+  });
+
   state.connected = true;
-  log('Verbonden — kanaal ' + state.channel, 'ok');
-  announce();
+  state.connecting = false;
+  log('Verbonden op kanaal ' + state.channel + ' — wacht op deelnemers', 'ok');
   updateUI();
   renderPeers();
   beep(880, 0.1, 0.06);
   setTimeout(() => beep(1320, 0.1, 0.06), 100);
 }
 
-function announce() {
-  send({ type: 'join' });
-  send({ type: 'presence' });
+/* ── Audio afspelen ── */
+function playStream(stream, peerId) {
+  const id = 'audio-' + peerId;
+  let existing = document.getElementById(id);
+  if (existing) existing.remove();
+
+  const audio = document.createElement('audio');
+  audio.id = id;
+  audio.srcObject = stream;
+  audio.autoplay = true;
+  audio.volume = state.volume;
+  audio.setAttribute('playsinline', '');
+  audio.style.display = 'none';
+  document.body.appendChild(audio);
+
+  audio.play().catch(err => {
+    log('Audio autoplay geblokkeerd: ' + err.message, 'err');
+    showWarning('Klik ergens op de pagina om audio af te spelen (browser-autoplay blokkade).');
+  });
+
+  const p = state.peers.get(peerId);
+  if (p) { p.audioEl = audio; } else {
+    state.peers.set(peerId, { name: 'Eenheid', talking: false, audioEl: audio });
+  }
+  renderPeers();
 }
 
+function removePeer(peerId) {
+  state.peers.delete(peerId);
+  const el = document.getElementById('audio-' + peerId);
+  if (el) { try { el.srcObject = null; el.remove(); } catch (_) {} }
+  renderPeers();
+}
+
+/* ── Disconnect ── */
 async function disconnect() {
   if (!state.connected) return;
-  send({ type: 'leave' });
-  state.peers.forEach(p => {
-    try { p.pc.close(); } catch (_) {}
-    try { if (p.audioEl) p.audioEl.srcObject = null; } catch (_) {}
-  });
+  try { state.room?.leave(); } catch (_) {}
+  state.peers.forEach((p, id) => removePeer(id));
   state.peers.clear();
-  if (state.transport) state.transport.close();
-  state.transport = null;
-  if (state.localStream) state.localStream.getTracks().forEach(t => t.stop());
-  state.localStream = null;
+  state.room = null;
+  state.sendPTT = null;
+  state.sendName = null;
+  if (state.localStream) {
+    state.localStream.getTracks().forEach(t => t.stop());
+    state.localStream = null;
+  }
   state.connected = false;
   state.talking = false;
   $('#ptt').classList.remove('active');
-  document.body.classList.remove('tx');
   log('Verbinding verbroken', 'info');
-  renderPeers();
   updateUI();
+  renderPeers();
   beep(660, 0.1, 0.06);
   setTimeout(() => beep(440, 0.1, 0.06), 100);
 }
 
-function switchChannel(ch) {
+/* ── Kanaal wisselen ── */
+async function switchChannel(ch) {
   if (ch === state.channel) return;
-  if (state.connected) {
-    send({ type: 'leave' });
-    state.peers.forEach(p => {
-      try { p.pc.close(); } catch (_) {}
-      try { if (p.audioEl) p.audioEl.srcObject = null; } catch (_) {}
-    });
-    state.peers.clear();
-    state.channel = ch;
-    announce();
-  } else {
-    state.channel = ch;
-  }
-  log('Kanaal → ' + String(ch).padStart(2, '0'), 'info');
-  renderPeers();
+  const wasConnected = state.connected;
+  if (wasConnected) await disconnect();
+  state.channel = ch;
+  renderChannels();
   updateUI();
-}
-
-/* ============ SIGNALING ============ */
-function onSignal(msg) {
-  if (!msg || !msg.from || msg.from === state.myId) return;
-
-  if (msg.type === 'presence' || msg.type === 'join') {
-    state.presence.set(msg.from, { channel: msg.channel, ts: Date.now() });
-    renderOccupancy();
-  }
-
-  if (msg.channel !== state.channel) return;
-
-  switch (msg.type) {
-    case 'join':
-      log(`${msg.name || 'Unit'} sluit aan`, 'ok');
-      if (!state.peers.has(msg.from)) makeOffer(msg.from, msg.name);
-      break;
-    case 'offer': handleOffer(msg); break;
-    case 'answer': handleAnswer(msg); break;
-    case 'ice': handleIce(msg); break;
-    case 'leave':
-      log(`${msg.name || 'Unit'} verlaat kanaal`, 'info');
-      removePeer(msg.from);
-      state.presence.delete(msg.from);
-      renderOccupancy();
-      break;
+  log('Kanaal → ' + String(ch).padStart(2, '0'), 'info');
+  if (wasConnected) {
+    setTimeout(() => connect(), 400);
   }
 }
 
-/* ============ WEBRTC ============ */
-function createPeer(peerId, peerName) {
-  removePeer(peerId, true);
-
-  const pc = new RTCPeerConnection(ICE);
-  const peer = { pc, name: peerName, audioEl: null, analyser: null, buf: null, pending: [], el: null };
-
-  pc.onicecandidate = e => {
-    if (e.candidate) send({ type: 'ice', to: peerId, candidate: e.candidate.toJSON() });
-  };
-
-  pc.ontrack = e => {
-    const stream = e.streams[0];
-    try {
-      const audioEl = new Audio();
-      audioEl.srcObject = stream;
-      audioEl.autoplay = true;
-      audioEl.setAttribute('playsinline', '');
-      audioEl.volume = state.volume;
-      audioEl.play().catch(err => log('Autoplay geblokkeerd: ' + err.message, 'err'));
-      peer.audioEl = audioEl;
-    } catch (err) { log('Audio element fout: ' + err.message, 'err'); }
-
-    try {
-      const src = state.audioCtx.createMediaStreamSource(stream);
-      const analyser = state.audioCtx.createAnalyser();
-      analyser.fftSize = 512;
-      src.connect(analyser);
-      peer.analyser = analyser;
-      peer.buf = new Uint8Array(analyser.fftSize);
-    } catch (_) {}
-
-    log(`Audio ontvangen van ${peerName}`, 'ok');
-  };
-
-  pc.onconnectionstatechange = () => {
-    if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-      log(`Verbinding met ${peerName} verbroken`, 'err');
-      removePeer(peerId);
-    }
-  };
-
-  state.localStream.getTracks().forEach(t => pc.addTrack(t, state.localStream));
-  state.peers.set(peerId, peer);
-  renderPeers();
-  return peer;
-}
-
-async function setRemote(p, sdp) {
-  await p.pc.setRemoteDescription(sdp);
-  for (const c of p.pending) { try { await p.pc.addIceCandidate(c); } catch (_) {} }
-  p.pending = [];
-}
-
-async function makeOffer(peerId, peerName) {
-  const p = createPeer(peerId, peerName);
-  const offer = await p.pc.createOffer();
-  await p.pc.setLocalDescription(offer);
-  send({ type: 'offer', to: peerId, sdp: p.pc.localDescription });
-}
-
-async function handleOffer(msg) {
-  if (state.peers.has(msg.from)) {
-    if (state.myId < msg.from) return;
-    removePeer(msg.from, true);
-  }
-  const p = createPeer(msg.from, msg.name);
-  await setRemote(p, msg.sdp);
-  const answer = await p.pc.createAnswer();
-  await p.pc.setLocalDescription(answer);
-  send({ type: 'answer', to: msg.from, sdp: p.pc.localDescription });
-}
-
-async function handleAnswer(msg) {
-  const p = state.peers.get(msg.from);
-  if (!p || p.pc.signalingState !== 'have-local-offer') return;
-  await setRemote(p, msg.sdp);
-}
-
-async function handleIce(msg) {
-  const p = state.peers.get(msg.from);
-  if (!p) return;
-  const cand = new RTCIceCandidate(msg.candidate);
-  if (!p.pc.remoteDescription) { p.pending.push(cand); return; }
-  try { await p.pc.addIceCandidate(cand); } catch (_) {}
-}
-
-function removePeer(id, silent) {
-  const p = state.peers.get(id);
-  if (!p) return;
-  state.peers.delete(id);
-  try { p.pc.close(); } catch (_) {}
-  try { if (p.audioEl) p.audioEl.srcObject = null; } catch (_) {}
-  if (!silent) renderPeers();
-}
-
-/* ============ PTT ============ */
+/* ══════════════════════ PTT ══════════════════════ */
 function startTalk() {
-  if (!state.connected || state.talking) return;
+  if (!state.connected || state.talking || !state.localStream) return;
   state.talking = true;
   state.localStream.getAudioTracks().forEach(t => t.enabled = true);
+  if (state.sendPTT) state.sendPTT(true);
   $('#ptt').classList.add('active');
-  beep(1250, 0.06);
+  beep(1250, 0.05);
   updateUI();
 }
 
@@ -784,55 +607,26 @@ function stopTalk() {
   if (!state.talking) return;
   state.talking = false;
   if (state.localStream) state.localStream.getAudioTracks().forEach(t => t.enabled = false);
+  if (state.sendPTT) state.sendPTT(false);
   $('#ptt').classList.remove('active');
-  beep(720, 0.08);
+  beep(720, 0.06);
   updateUI();
 }
 
-/* ============ ACTIVITY & PRESENCE ============ */
-setInterval(() => {
-  state.peers.forEach(p => {
-    if (!p.analyser || !p.el) return;
-    p.analyser.getByteTimeDomainData(p.buf);
-    let sum = 0;
-    for (let i = 0; i < p.buf.length; i++) {
-      const v = (p.buf[i] - 128) / 128;
-      sum += v * v;
-    }
-    const rms = Math.sqrt(sum / p.buf.length);
-    p.el.classList.toggle('talking', rms > 0.02);
-  });
-
-  const now = Date.now();
-  let dirty = false;
-  state.presence.forEach((v, k) => {
-    if (now - v.ts > 20000) { state.presence.delete(k); dirty = true; }
-  });
-  if (dirty) renderOccupancy();
-}, 100);
-
-setInterval(() => { if (state.connected) send({ type: 'presence' }); }, 5000);
-
-/* ============ WARNING ============ */
-function showWarning(html) {
-  const w = $('#warning');
-  w.innerHTML = html;
-  w.classList.add('show');
-}
-
-/* ============ EVENTS ============ */
+/* ══════════════════════ EVENTS ══════════════════════ */
 $('#connBtn').onclick = () => state.connected ? disconnect() : connect();
 
 $('#nameInput').value = state.name;
 $('#nameInput').oninput = e => {
-  state.name = e.target.value.trim() || 'Unit';
+  state.name = e.target.value.trim() || 'Eenheid';
   localStorage.setItem('porto-name', state.name);
+  if (state.sendName && state.connected) state.sendName(state.name);
   updateUI(); renderPeers();
 };
 
 $('#volSlider').oninput = e => {
   state.volume = e.target.value / 100;
-  state.peers.forEach(p => { if (p.audioEl) p.audioEl.volume = state.volume; });
+  document.querySelectorAll('audio[id^="audio-"]').forEach(a => a.volume = state.volume);
 };
 
 const ptt = $('#ptt');
@@ -848,30 +642,32 @@ ptt.addEventListener('contextmenu', e => e.preventDefault());
 
 document.addEventListener('keydown', e => {
   if (e.code === 'Space' && !e.repeat && document.activeElement !== $('#nameInput')) {
-    e.preventDefault();
-    startTalk();
+    e.preventDefault(); startTalk();
   }
 });
 document.addEventListener('keyup', e => {
   if (e.code === 'Space' && document.activeElement !== $('#nameInput')) {
-    e.preventDefault();
-    stopTalk();
+    e.preventDefault(); stopTalk();
   }
 });
 
 window.addEventListener('beforeunload', () => {
-  if (state.connected) send({ type: 'leave' });
+  try { state.room?.leave(); } catch (_) {}
 });
 
-/* ============ INIT ============ */
+/* ══════════════════════ INIT ══════════════════════ */
 renderChannels();
 renderPeers();
 updateUI();
 log('Systeem gereed', 'info');
 
 if (location.protocol === 'file:') {
-  showWarning('⚠ Je opent de pagina via <strong>file://</strong>. De microfoon en verbindingen werken <strong>niet</strong> op deze manier.<br><br>Start een lokale server:<br><code>python3 -m http.server 8000</code><br><br>Open daarna <code>http://localhost:8000</code> in twee tabbladen.');
-} else if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+  showWarning('⚠ Je opent via <strong>file://</strong> — microfoon en verbindingen werken NIET.<br><br>' +
+    'Start een lokale server:<br><code>python3 -m http.server 8000</code><br>' +
+    'Open dan <code>http://localhost:8000</code> in 2 tabbladen.');
+} else if (location.protocol !== 'https:' &&
+           location.hostname !== 'localhost' &&
+           location.hostname !== '127.0.0.1') {
   showWarning('⚠ Geen HTTPS. Microfoon werkt alleen op <strong>localhost</strong> of <strong>https://</strong>.');
 }
 </script>
